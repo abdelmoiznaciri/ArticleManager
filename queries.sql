@@ -26,3 +26,4 @@ SELECT categorie.nom, AVG(article.prix_unitaire) FROM categorie LEFT JOIN articl
 SELECT categorie.nom, article.prix_unitaire * article.quantité_en_stock FROM categorie LEFT JOIN article ON categorie.id = article.categorie_id GROUP BY categorie.nom
 
 --Afficher les catégories contenant plus de 3 articles.--
+SELECT categorie.* FROM categorie LEFT JOIN article ON categorie.id = article.categorie_id GROUP BY categorie.id HAVING COUNT(article.id)>3
