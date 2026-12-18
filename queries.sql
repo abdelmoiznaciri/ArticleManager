@@ -1,95 +1,28 @@
---CREATION DE LA DATABASE
-CREATE DATABASE IF NOT EXISTS articlemanager CHARACTER SET utf8mb4;
+--Afficher tous les articles avec le nom de leur catégorie.--
+SELECT article.nom, categorie.nom FROM article LEFT JOIN categorie ON article.categorie_id = categorie.id;
 
---SELECTION DE LA DATABASE
-USE articlemanager;
+--Afficher les articles appartenant à une catégorie donnée.--
+SELECT article.nom, categorie.nom FROM article LEFT JOIN categorie ON article.categorie_id = categorie.id WHERE categorie.nom = 'Informatique';
 
---CREATION DES TABLES
+--Afficher les articles dont le prix est compris entre 100 et 500 DH.--
+SELECT article.prix_unitaire FROM article WHERE article.prix_unitaire BETWEEN 100 AND 500;
 
-CREATE TABLE categorie (
-    id int AUTO_INCREMENT PRIMARY KEY,
-    nom varchar(100) NOT null UNIQUE,
-    description text
-);
+--Afficher les articles en rupture de stock.--
+SELECT article.nom , article.quantité_en_stock FROM article WHERE article.quantité_en_stock = 0;
 
-CREATE TABLE article (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    reference VARCHAR(50) NOT NULL UNIQUE,
-    nom VARCHAR(100) NOT NULL,
-    description TEXT NOT NULL,
-    prix_unitaire INT UNSIGNED NOT NULL CHECK (prix_unitaire > 0),
-    quantité_en_stock INT UNSIGNED NOT NULL,
-    date_de_creation DATE NOT NULL,
-    categorie_id INT NOT NULL,
-    FOREIGN KEY (categorie_id) REFERENCES categorie(id)
-);
+--Afficher les articles dont le nom contient un mot-clé donné.--
+SELECT article.nom , article.prix_unitaire FROM article ORDER BY article.prix_unitaire DESC;
 
---INSERTION DES VALEURS DANS LES TABLES
+--Afficher les 5 articles les plus chers par ordre décroissant.--
+SELECT article.nom , article.prix_unitaire FROM article ORDER BY article.prix_unitaire DESC LIMIT 5;
 
-INSERT INTO categorie (nom, description)
-VALUES
-('Informatique', 'Produits informatiques'),
-('Gaming', 'Accessoires gaming'),
-('Téléphones', 'Smartphones'),
-('Accessoires', 'Accessoires divers'),
-('Mobilier', 'Mobilier de bureau');
+--Afficher le nombre total d'articles pour chaque catégorie, y compris les catégories vides.--
+SELECT categorie.nom, COUNT(article.id) FROM categorie LEFT JOIN article ON categorie.id = article.categorie_id GROUP BY categorie.nom
 
-INSERT INTO article
-(reference, nom, description, prix_unitaire, quantité_en_stock, date_de_creation, categorie_id)
-VALUES
-('ART001', 'Ordinateur portable', 'PC portable professionnel', 7500, 10, CURRENT_DATE(), 1),
-('ART002', 'Souris', 'Souris sans fil', 150, 25, CURRENT_DATE(), 1),
-('ART003', 'Clavier', 'Clavier mecanique', 450, 0, CURRENT_DATE(), 1),
-('ART004', 'Ecran', 'Ecran Full HD 24 pouces', 1800, 8, CURRENT_DATE(), 1),
-('ART005', 'Imprimante', 'Imprimante multifonction', 1200, 5, CURRENT_DATE(), 1),
+--Afficher le prix moyen des articles pour chaque catégorie.--
+SELECT categorie.nom, AVG(article.prix_unitaire) FROM categorie LEFT JOIN article ON categorie.id = article.categorie_id GROUP BY categorie.nom
 
-('ART006', 'Manette', 'Manette sans fil', 350, 15, CURRENT_DATE(), 2),
-('ART007', 'Casque Gaming', 'Casque avec microphone', 600, 0, CURRENT_DATE(), 2),
-('ART008', 'Tapis Gaming', 'Tapis de souris XXL', 120, 30, CURRENT_DATE(), 2),
-('ART009', 'Chaise Gaming', 'Chaise ergonomique', 2200, 5, CURRENT_DATE(), 2),
-('ART010', 'Webcam', 'Webcam Full HD', 400, 12, CURRENT_DATE(), 2),
+--Afficher la valeur totale du stock pour chaque catégorie (prix unitaire multiplié par la quantité).--
+SELECT categorie.nom, article.prix_unitaire * article.quantité_en_stock FROM categorie LEFT JOIN article ON categorie.id = article.categorie_id GROUP BY categorie.nom
 
-('ART011', 'iPhone 15', 'Smartphone Apple', 8500, 4, CURRENT_DATE(), 3),
-('ART012', 'Samsung Galaxy', 'Smartphone Samsung', 6200, 7, CURRENT_DATE(), 3),
-('ART013', 'Redmi Note', 'Smartphone Xiaomi', 2400, 12, CURRENT_DATE(), 3),
-('ART014', 'Chargeur USB-C', 'Chargeur rapide', 180, 0, CURRENT_DATE(), 3),
-('ART015', 'Protection ecran', 'Verre trempe', 50, 40, CURRENT_DATE(), 3),
-
-('ART016', 'Cable HDMI', 'Cable HDMI 2 metres', 80, 40, CURRENT_DATE(), 4),
-('ART017', 'Cle USB', 'Cle USB 64 Go', 100, 20, CURRENT_DATE(), 4),
-('ART018', 'Disque dur', 'Disque dur externe 1 To', 750, 6, CURRENT_DATE(), 4),
-('ART019', 'Hub USB', 'Hub USB 4 ports', 130, 0, CURRENT_DATE(), 4),
-('ART020', 'Onduleur', 'Onduleur informatique', 900, 3, CURRENT_DATE(), 4);
-
---  GESTION (CRUD) --
-
---Ajouter une nouvelle catégorie.--
-INSERT INTO categorie (nom, description) VALUES ('Impression', 'Imprimantes, scanners et cartouches');
-
---Consulter les informations d'une catégorie par son identifiant.-- 
-SELECT * FROM categorie WHERE id = 6
-
---Modifier le nom et la description d'une catégorie.--
-UPDATE categorie set nom = 'Composants', description = 'Processeurs, cartes graphiques et mémoire RAM' where id = 2
-
---Supprimer une catégorie ne contenant aucun article.--
-DELETE FROM categorie WHERE id = 5
-
---  GESTION (CRUD) --
-
---Ajouter un nouvel article en l'associant à une catégorie existante.--
-INSERT INTO article
-(reference, nom, description, prix_unitaire, quantité_en_stock, date_de_creation, categorie_id)
-VALUES
-('ART021', 'Ordinateur bureau', 'PC bureau professionnel', 8800, 15, CURDATE(), 1);
-
---Consulter les informations d'un article par son identifiant.-- 
-SELECT * FROM article WHERE id = 21
-
---Modifier les informations, le prix, la quantité ou la catégorie d'un article.--
-UPDATE article SET nom = 'Clavier gamer', description = 'Clavier avec neon', prix_unitaire = 500, quantité_en_stock = 20, date_de_creation = CURRENT_DATE(), categorie_id = 2 WHERE id = 3;
-
---Supprimer un article à partir de son identifiant.--
-DELETE FROM article WHERE id = 21
-
---Requêtes de consultation des données--
+--Afficher les catégories contenant plus de 3 articles.--
